@@ -1,0 +1,21 @@
+{
+  "name": "easyconverty-image-optimizer",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Local browser-side image optimizer (WebP, AVIF WASM, resize, metadata stripping) for WordPress.",
+  "license": "GPL-2.0-or-later",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "vitest run",
+    "audit": "node scripts/audit.mjs",
+    "zip": "node scripts/build-zip.mjs"
+  },
+  "dependencies": {
+    "@jsquash/avif": "2.1.1"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.4",
+    "vitest": "3.1.4"
+  }
+}
