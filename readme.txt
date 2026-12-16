@@ -42,7 +42,7 @@ Bundled third-party library:
   * License: Apache-2.0 (`libaom` codec: BSD-2-Clause)
   * Source: https://github.com/jamsinclair/jSquash
 
-See `THIRD-PARTY.md` inside the plugin directory for complete license and build details.
+See `THIRD-PARTY.md` in the public GitHub repository for complete license and build details.
 
 == Installation ==
 

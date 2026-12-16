@@ -97,17 +97,26 @@ function main() {
 
 	const copiedFiles = copyFiltered(rootDir, stagePluginDir, patterns);
 
-	// Create clean ZIP via PowerShell Compress-Archive on Windows (or zip on POSIX).
+	// Create POSIX-compliant ZIP (forward slashes `/` required by WordPress unzip_file & WP.org).
 	if (process.platform === 'win32') {
-		execFileSync(
-			'powershell.exe',
-			[
-				'-NoProfile',
-				'-Command',
-				`Compress-Archive -Path '${stagePluginDir}' -DestinationPath '${zipPath}' -Force`,
-			],
-			{ stdio: 'inherit' }
-		);
+		const psScript = `
+Add-Type -AssemblyName System.IO.Compression
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+$stageRoot = '${stageRoot.replace(/'/g, "''")}'
+$zipPath = '${zipPath.replace(/'/g, "''")}'
+$fs = [System.IO.File]::Open($zipPath, [System.IO.FileMode]::Create)
+$archive = New-Object System.IO.Compression.ZipArchive($fs, [System.IO.Compression.ZipArchiveMode]::Create)
+try {
+	Get-ChildItem -Path $stageRoot -Recurse -File | ForEach-Object {
+		$rel = $_.FullName.Substring($stageRoot.Length + 1).Replace('\\', '/')
+		[System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive, $_.FullName, $rel, [System.IO.Compression.CompressionLevel]::Optimal) | Out-Null
+	}
+} finally {
+	$archive.Dispose()
+	$fs.Dispose()
+}
+`;
+		execFileSync('powershell.exe', ['-NoProfile', '-Command', psScript], { stdio: 'inherit' });
 	} else {
 		execFileSync('zip', ['-r', zipPath, slug], { cwd: stageRoot, stdio: 'inherit' });
 	}

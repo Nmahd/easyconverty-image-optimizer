@@ -1773,47 +1773,66 @@
       return;
     }
     uploader._ecioAttached = true;
-    uploader.bind("FilesAdded", (up, files) => {
-      const pending = files.filter((pluploadFile) => {
-        const nativeFile = pluploadFile.getNative ? pluploadFile.getNative() : null;
-        if (!nativeFile || PROCESSED_FILES.has(nativeFile)) {
-          return false;
-        }
-        return SUPPORTED_MIMES.has(nativeFile.type);
-      });
-      if (pending.length === 0) {
-        return;
-      }
-      up.stop();
-      Promise.all(
-        pending.map(async (pluploadFile) => {
-          const nativeFile = pluploadFile.getNative();
-          try {
-            const result = await optimizeImageBlob(nativeFile, nativeFile.name, {
-              targetFormat: config.settings.targetFormat,
-              quality: config.settings.quality,
-              maxWidth: config.settings.maxWidth,
-              stripMetadata: config.settings.stripMetadata,
-              avifWasmUrl: config.avifWasmUrl
-            });
-            const optimizedFile = new File([result.blob], result.filename, {
-              type: result.mime,
-              lastModified: Date.now()
-            });
-            PROCESSED_FILES.add(optimizedFile);
-            up.removeFile(pluploadFile);
-            up.addFile(optimizedFile, optimizedFile.name);
-          } catch (err) {
-            PROCESSED_FILES.add(nativeFile);
-            if (window.console && typeof window.console.warn === "function") {
-              window.console.warn("[EasyConverty Image Optimizer] Fallback to original upload:", err);
-            }
+    uploader.bind(
+      "FilesAdded",
+      (up, files) => {
+        const pending = files.filter((pluploadFile) => {
+          const nativeFile = pluploadFile.getNative ? pluploadFile.getNative() : null;
+          if (!nativeFile || PROCESSED_FILES.has(nativeFile)) {
+            return false;
           }
-        })
-      ).finally(() => {
-        up.start();
-      });
-    });
+          return SUPPORTED_MIMES.has(nativeFile.type);
+        });
+        if (pending.length === 0) {
+          return;
+        }
+        const batchFiles = files.slice();
+        Promise.all(
+          batchFiles.map(async (pluploadFile) => {
+            const nativeFile = pluploadFile.getNative ? pluploadFile.getNative() : null;
+            if (!nativeFile) {
+              return null;
+            }
+            if (PROCESSED_FILES.has(nativeFile) || !SUPPORTED_MIMES.has(nativeFile.type)) {
+              PROCESSED_FILES.add(nativeFile);
+              return { pluploadFile, nextFile: nativeFile };
+            }
+            try {
+              const result = await optimizeImageBlob(nativeFile, nativeFile.name, {
+                targetFormat: config.settings.targetFormat,
+                quality: config.settings.quality,
+                maxWidth: config.settings.maxWidth,
+                stripMetadata: config.settings.stripMetadata,
+                avifWasmUrl: config.avifWasmUrl
+              });
+              const optimizedFile = new File([result.blob], result.filename, {
+                type: result.mime,
+                lastModified: Date.now()
+              });
+              PROCESSED_FILES.add(optimizedFile);
+              return { pluploadFile, nextFile: optimizedFile };
+            } catch (err) {
+              PROCESSED_FILES.add(nativeFile);
+              if (window.console && typeof window.console.warn === "function") {
+                window.console.warn("[EasyConverty Image Optimizer] Fallback to original upload:", err);
+              }
+              return { pluploadFile, nextFile: nativeFile };
+            }
+          })
+        ).then((results) => {
+          for (const item of results) {
+            if (!item) {
+              continue;
+            }
+            up.removeFile(item.pluploadFile);
+            up.addFile(item.nextFile, item.nextFile.name);
+          }
+        });
+        return false;
+      },
+      uploader,
+      10
+    );
   }
   function initUploadInterceptor() {
     const config = window.ecioConfig;

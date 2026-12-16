@@ -12,6 +12,8 @@ node_modules
 /scripts
 src/tests
 PLAN.md
+README.md
+THIRD-PARTY.md
 package.json
 package-lock.json
 composer.json

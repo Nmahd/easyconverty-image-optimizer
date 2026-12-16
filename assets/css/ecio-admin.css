@@ -35,6 +35,10 @@
 	margin: 16px 0;
 }
 
+.ecio-bulk-controls [hidden] {
+	display: none;
+}
+
 .ecio-progress-wrap {
 	margin: 16px 0;
 }
