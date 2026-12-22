@@ -67,6 +67,8 @@ function initBulkOptimizer() {
 		total: 0,
 		processed: 0,
 		totalSavedBytes: 0,
+		page: 1,
+		failedIds: new Set(),
 	};
 
 	function setStatus(text, isError = false) {
@@ -88,8 +90,8 @@ function initBulkOptimizer() {
 		progressFill.style.width = `${pct}%`;
 	}
 
-	async function fetchNextBatch() {
-		const url = `${config.restUrl}/attachments?page=1&per_page=${BATCH_SIZE}`;
+	async function fetchNextBatch(page) {
+		const url = `${config.restUrl}/attachments?page=${page}&per_page=${BATCH_SIZE}`;
 		const response = await fetch(url, {
 			method: 'GET',
 			credentials: 'same-origin',
@@ -160,7 +162,7 @@ function initBulkOptimizer() {
 		try {
 			while (state.running && !state.paused) {
 				setStatus(config.i18n.loadingQueue);
-				const batch = await fetchNextBatch();
+				const batch = await fetchNextBatch(state.page);
 
 				if (state.total === 0) {
 					state.total = batch.total || 0;
@@ -178,7 +180,19 @@ function initBulkOptimizer() {
 					break;
 				}
 
-				for (const item of batch.items) {
+				const pendingItems = batch.items.filter((item) => !state.failedIds.has(item.id));
+				if (pendingItems.length === 0) {
+					if (state.page < (batch.total_pages || 1)) {
+						state.page += 1;
+						continue;
+					}
+					state.running = false;
+					progressFill.style.width = '100%';
+					setStatus(config.i18n.completed);
+					break;
+				}
+
+				for (const item of pendingItems) {
 					if (!state.running || state.paused) {
 						break;
 					}
@@ -194,6 +208,7 @@ function initBulkOptimizer() {
 							'success'
 						);
 					} catch (itemErr) {
+						state.failedIds.add(item.id);
 						state.processed += 1;
 						updateStats();
 						appendLog(`${item.filename}: ${config.i18n.errorPrefix} ${itemErr.message}`, 'error');
@@ -216,6 +231,8 @@ function initBulkOptimizer() {
 		state.total = 0;
 		state.processed = 0;
 		state.totalSavedBytes = 0;
+		state.page = 1;
+		state.failedIds.clear();
 		logEl.textContent = '';
 		updateStats();
 		runLoop();

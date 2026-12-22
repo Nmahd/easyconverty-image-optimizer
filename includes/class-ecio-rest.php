@@ -296,9 +296,6 @@ class ECIO_REST {
 		if ( ! function_exists( 'wp_generate_attachment_metadata' ) ) {
 			require_once ABSPATH . 'wp-admin/includes/image.php';
 		}
-		if ( ! function_exists( 'media_handle_upload' ) ) {
-			require_once ABSPATH . 'wp-admin/includes/media.php';
-		}
 
 		$checked = wp_check_filetype_and_ext( $uploaded_file['tmp_name'], $uploaded_file['name'], $allowed_mimes );
 		if ( empty( $checked['ext'] ) || empty( $checked['type'] ) ) {

@@ -1,12 +1,13 @@
 <?php
 /**
  * Plugin Name:       EasyConverty Image Optimizer
- * Plugin URI:        https://github.com/Nmahd/easyconverty-image-optimizer
+ * Plugin URI:        https://github.com/nmahd/easyconverty-image-optimizer
  * Description:       Convert JPG and PNG images to WebP or AVIF, resize oversized photos, and strip EXIF/XMP/C2PA metadata locally in your browser with zero external API calls.
  * Version:           1.0.0
  * Requires at least: 6.4
  * Requires PHP:      7.4
  * Author:            EasyConverty
+ * Author URI:        https://easyconverty.com/
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:       easyconverty-image-optimizer

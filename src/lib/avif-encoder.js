@@ -20,6 +20,9 @@ function getAvifModule(wasmUrl) {
 		cachedModulePromise = avifEncFactory({
 			noInitialRun: true,
 			locateFile: () => wasmUrl,
+		}).catch((err) => {
+			cachedModulePromise = null;
+			throw err;
 		});
 	}
 	return cachedModulePromise;

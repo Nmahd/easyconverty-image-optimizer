@@ -1579,6 +1579,9 @@
       cachedModulePromise = avif_enc_default({
         noInitialRun: true,
         locateFile: () => wasmUrl
+      }).catch((err) => {
+        cachedModulePromise = null;
+        throw err;
       });
     }
     return cachedModulePromise;
