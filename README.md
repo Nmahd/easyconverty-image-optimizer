@@ -1,7 +1,7 @@
 # EasyConverty Image Optimizer for WordPress
 
 [![License: GPL v2 or later](https://img.shields.io/badge/License-GPLv2%20or%20later-0e52dd.svg)](https://www.gnu.org/licenses/gpl-2.0.html)
-[![WordPress 6.4 - 7.2](https://img.shields.io/badge/WordPress-6.4%20--%207.2-2271b1.svg)](https://wordpress.org/plugins/)
+[![WordPress.org Plugin](https://img.shields.io/badge/WordPress.org-Install%20Plugin-2271b1.svg)](https://wordpress.org/plugins/easyconverty-image-optimizer/)
 [![PHP 7.4+](https://img.shields.io/badge/PHP-7.4%2B-777bb4.svg)](https://www.php.net/)
 [![100% Local Browser Processing](https://img.shields.io/badge/Processing-100%25%20Local%20In--Browser-006633.svg)](https://easyconverty.com/)
 
@@ -38,7 +38,7 @@ Most WordPress image optimization plugins send your media files to remote third-
 
 ## Installation
 
-1. Download the release ZIP or install **EasyConverty Image Optimizer** from the WordPress.org Plugin Directory.
+1. Install directly from the [WordPress.org Plugin Directory](https://wordpress.org/plugins/easyconverty-image-optimizer/), or download the release ZIP.
 2. In WordPress Admin, go to **Plugins → Add New → Upload Plugin**, upload `easyconverty-image-optimizer.zip`, and click **Activate**.
 3. Open **Media → Image Optimizer** to configure your output format (`WebP`, `AVIF`, or `Original`), quality slider (`10%–100%`), max width, and metadata preferences.
 
