@@ -16,9 +16,37 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: WordPress Plugin Assets Update
-        uses: 10up/action-wordpress-plugin-assets-update@stable
+      - name: Install Subversion
+        run: sudo apt-get update && sudo apt-get install -y subversion
+
+      - name: Sync PNG assets to WordPress.org SVN
         env:
           SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
           SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
           SLUG: easyconverty-image-optimizer
+        run: |
+          set -euo pipefail
+          SVN_URL="https://plugins.svn.wordpress.org/${SLUG}/assets"
+          WORK_DIR="$(mktemp -d)"
+
+          svn checkout "${SVN_URL}" "${WORK_DIR}/assets" --depth immediates --non-interactive --no-auth-cache
+
+          cp -f .wordpress-org/*.png "${WORK_DIR}/assets/"
+          cd "${WORK_DIR}/assets"
+
+          # Stage any new PNG files if added later.
+          for f in *.png; do
+            if [ -f "$f" ] && ! svn info "$f" >/dev/null 2>&1; then
+              svn add "$f"
+            fi
+          done
+
+          if [ -n "$(svn status)" ]; then
+            svn status
+            svn commit -m "Update plugin icons and banners" \
+              --username "${SVN_USERNAME}" \
+              --password "${SVN_PASSWORD}" \
+              --non-interactive --no-auth-cache
+          else
+            echo "No asset changes to commit."
+          fi
