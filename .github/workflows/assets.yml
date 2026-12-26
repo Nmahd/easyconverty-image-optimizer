@@ -1,0 +1,24 @@
+name: Update WordPress.org Plugin Assets
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - '.wordpress-org/**'
+      - '.github/workflows/assets.yml'
+  workflow_dispatch:
+
+jobs:
+  update-assets:
+    name: Sync .wordpress-org/ to WP.org SVN assets/
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: WordPress Plugin Assets Update
+        uses: 10up/action-wordpress-plugin-assets-update@stable
+        env:
+          SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
+          SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
+          SLUG: easyconverty-image-optimizer
